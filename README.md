@@ -1,5 +1,9 @@
 # Makassar Week Equities
 
+[![make.fun · predicted-stocks-week-01](https://make.fun/badge/predicted-stocks-week-01.svg)](https://make.fun/bounty/predicted-stocks-week-01?utm_source=github&utm_medium=readme&utm_campaign=predicted-stocks-week-01)
+[![rank](https://make.fun/badge/predicted-stocks-week-01/mrzaepudin40/makassar-week-equities/rank.svg)](https://make.fun/bounty/predicted-stocks-week-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=predicted-stocks-week-01)
+[![reward](https://make.fun/badge/predicted-stocks-week-01/mrzaepudin40/makassar-week-equities/reward.svg)](https://make.fun/bounty/predicted-stocks-week-01?utm_source=github&utm_medium=readme&utm_campaign=predicted-stocks-week-01)
+
 A five-session US equities **paper-trading** bot for predicted.gg, built for a
 week-long live race scored by annualized **MPPM (gamma = 10)** over NYSE
 trading-day splits. Every figure is paper; no real money moves.
