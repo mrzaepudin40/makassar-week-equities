@@ -1,0 +1,1 @@
+{"description":"Five-session US equities paper-trading bot for predicted.gg, sized for MPPM(gamma=10).","engines":{"node":">=22"},"license":"MIT","name":"makassar-week-equities","private":true,"scripts":{"dry":"DRY_RUN=1 node node/bot.mjs --once","test":"node --test tests/*.test.mjs","tick":"node node/bot.mjs --once"},"type":"module","version":"1.0.0"}

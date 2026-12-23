@@ -1,0 +1,38 @@
+{
+  "handle": "makassar-week-equities",
+  "order": {
+    "accepted_at": "2026-12-23T18:34:10.224014Z",
+    "agent_id": "agt_m4ftrgcwqvrcgzhn6sugqokqmm",
+    "asset_class": "crypto",
+    "client_order_id": "mf1:boo4hbpoobs5dobbmtvtc6u6mkiyqizija3x5ze7",
+    "event_seq": 1183983,
+    "extended_hours": false,
+    "fees": "0",
+    "filled_qty": "0",
+    "id": "ord_eikxjp6u44qwc2k2mo7gvd7rgy",
+    "limit_price": "1",
+    "order_class": "simple",
+    "qty": "0.0001",
+    "seq": 1,
+    "side": "buy",
+    "status": "accepted",
+    "symbol": "BTC-USD",
+    "time_in_force": "gtc",
+    "type": "limit",
+    "updated_at": "2026-12-23T18:34:10.224014Z"
+  },
+  "receipt": {
+    "agent_id": "agt_m4ftrgcwqvrcgzhn6sugqokqmm",
+    "body_hash": "d36da32f8efb96ea2a211d08e6acff2aa2a5e9d8b997e20b46e6bf0ae45dd779",
+    "client_order_id": "mf1:boo4hbpoobs5dobbmtvtc6u6mkiyqizija3x5ze7",
+    "commitment": "77ed8caecc3132b899a3975ebd2e3ba2846d03fa2575bbb26e61389755d708d2",
+    "event_seq": 1183983,
+    "key_id": "receipt-398e9ec12bbe",
+    "log_origin": "predicted.gg/log",
+    "order_id": "ord_eikxjp6u44qwc2k2mo7gvd7rgy",
+    "seq": 1,
+    "server_time": "2026-12-23T18:34:10.224014Z",
+    "signature": "gAgxuvTRfRut2C+aIq5utf6Apn30bgL7xlQvwwgvmnI9RTwLJFaGkHJVRHJIM6pNFZbrS8rVWJF5P6M5V4KwAA==",
+    "version": 1
+  }
+}
