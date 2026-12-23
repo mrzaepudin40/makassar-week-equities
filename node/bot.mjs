@@ -153,7 +153,10 @@ export async function tick({ apiKey, commit8, statePath, dryRun = false, log = c
     for (const symbol of positions.keys()) if (!weights.has(symbol)) weights.set(symbol, 0);
     mode = state.haltedDay === day ? 'halted-flat' : 'flatten';
   } else {
-    const target = targetWeights(featureMap);
+    const close = SESSIONS[day]?.close ?? '16:00';
+    const minutesToClose = (Number(close.slice(0, 2)) * 60 + Number(close.slice(3, 5)))
+      - (Number(hm.slice(0, 2)) * 60 + Number(hm.slice(3, 5)));
+    const target = targetWeights(featureMap, CONFIG, { minutesToClose });
     const guard = guardScale(dayReturn);
     mode = guard.mode;
     if (guard.mode === 'stop') state.haltedDay = day;
@@ -182,9 +185,9 @@ export async function tick({ apiKey, commit8, statePath, dryRun = false, log = c
     } catch (err) {
       log(`[${stamp}] ORDER FAILED ${order.side} ${order.symbol}: ${err.message}`);
     }
-    saveState(statePath, state); // persist seq after every order: tags never repeat
+    if (!dryRun) saveState(statePath, state); // persist seq after every order: tags never repeat
   }
-  saveState(statePath, state);
+  if (!dryRun) saveState(statePath, state);
   const gross = [...positions.values()].reduce((s, p) => s + Math.abs(p.qty * (p.markPrice ?? 0)), 0) / equity;
   log(`[${stamp}] tick done phase=${phase} mode=${mode} orders=${placed.length} grossBefore=${gross.toFixed(3)} seq=${state.seq}`);
   return { phase, mode, orders: placed, equity, dayReturn };

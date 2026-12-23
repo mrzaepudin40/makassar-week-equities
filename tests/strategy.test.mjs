@@ -92,6 +92,26 @@ test('bind nonce is deterministic and well-formed', () => {
   assert.equal(base32Lower(Buffer.from([0xff, 0xff])), '777q');
 });
 
+test('volatility targeting and time decay shrink the gross budget', () => {
+  const calm = featureMap({ default: 0.0003 });
+  const base = targetWeights(calm, CONFIG, { minutesToClose: 300 }).grossBudget;
+  const late = targetWeights(calm, CONFIG, { minutesToClose: 20 }).grossBudget;
+  assert.ok(late < base * 0.6, `late ${late} vs base ${base}`);
+  const jumpy = featureMap({ default: 0.0003 });
+  for (const f of jumpy.values()) f.dailyVol = 0.02;
+  const jumpyBudget = targetWeights(jumpy, CONFIG, { minutesToClose: 300 }).grossBudget;
+  assert.ok(jumpyBudget < base, `jumpy ${jumpyBudget} vs base ${base}`);
+});
+
+test('simulator is deterministic and produces finite scores', async () => {
+  const { simulateWeek } = await import('../node/simulate.mjs');
+  const a = simulateWeek(42, { name: 'rally', drift: 0.004, vol: 0.007 });
+  const b = simulateWeek(42, { name: 'rally', drift: 0.004, vol: 0.007 });
+  assert.deepEqual(a.dailyReturns, b.dailyReturns);
+  assert.ok(Number.isFinite(a.score));
+  assert.equal(a.dailyReturns.length, 5);
+});
+
 test('session calendar handles the early close and flat window', () => {
   assert.equal(sessionPhase('2026-12-23', '10:00'), 'trade');
   assert.equal(sessionPhase('2026-12-23', '15:50'), 'flatten');

@@ -73,8 +73,8 @@ export function features(bars, todayStartIdx) {
   const price = closes[closes.length - 1];
   const today = closes.slice(Math.max(0, todayStartIdx));
   const dayOpen = today[0] ?? price;
-  const intraday = price / dayOpen - 1;
-  const vwapProxy = mean(today);
+  const intraday = today.length ? price / dayOpen - 1 : 0;
+  const vwapProxy = today.length ? mean(today) : price;
   const vsMean = price / vwapProxy - 1;
   const lookback = Math.min(closes.length - 1, 78 * 4); // ~4 sessions of 5m bars
   const momentum = price / closes[closes.length - 1 - lookback] - 1;
@@ -106,10 +106,26 @@ export function regime(featureMap) {
  * Long the strongest positive trends, short only clear laggards when the
  * regime is negative, always inside per-name caps and the gross budget.
  */
-export function targetWeights(featureMap, cfg = CONFIG) {
+export function targetWeights(featureMap, cfg = CONFIG, opts = {}) {
   const reg = regime(featureMap);
-  const gross = cfg.grossTarget + 0.23 * Math.max(0, reg) - 0.2 * Math.max(0, -reg);
-  const budget = Math.max(cfg.grossMin, Math.min(cfg.grossMax, gross));
+  let gross = cfg.grossTarget + 0.23 * Math.max(0, reg) - 0.2 * Math.max(0, -reg);
+  // Volatility targeting: when the index itself is jumpy, the same gross
+  // carries more variance than gamma=10 will pay for, so scale down; when the
+  // tape is calm, a little extra gross is nearly free drift.
+  const spyVol = featureMap.get('SPY')?.dailyVol;
+  if (spyVol > 0) {
+    const volScale = Math.max(0.55, Math.min(1.15, 0.008 / spyVol));
+    gross *= volScale;
+  }
+  // Time decay: variance taken in the last hour has no time to be recovered
+  // by drift before the flat deadline, so exposure tapers into the close.
+  const mins = opts.minutesToClose;
+  if (Number.isFinite(mins)) {
+    if (mins <= 30) gross *= 0.45;
+    else if (mins <= 60) gross *= 0.7;
+    else if (mins <= 120) gross *= 0.88;
+  }
+  const budget = Math.max(cfg.grossMin * 0.4, Math.min(cfg.grossMax, gross));
 
   const rows = [];
   for (const u of UNIVERSE) {

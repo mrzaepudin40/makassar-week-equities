@@ -34,6 +34,12 @@ margin. The strategy therefore trades return for smoothness on purpose:
   bell (including the December 24 early close), so no overnight gap or
   earnings print can erase a session. Deployment is paced across the first
   two ticks of a session instead of chasing the opening print.
+- **Volatility targeting** — gross exposure scales down when the index itself
+  is jumpy (the same gross then carries more variance than gamma 10 pays for)
+  and up slightly when the tape is calm and drift is nearly free.
+- **Time decay into the close** — exposure tapers over the final two hours,
+  because variance taken late in the session has no time to be recovered by
+  drift before the flat deadline.
 
 ## How it runs
 
@@ -43,10 +49,12 @@ margin. The strategy therefore trades return for smoothness on purpose:
 | `node/bot.mjs` | Live tick: Yahoo 5-minute bars in, tagged paper orders out (`mf1.<commit8>.<n>`) |
 | `node/strategy.mjs` | Pure strategy math — features, regime, sizing, guard, order planning |
 | `node/bind.mjs` | Bind-by-receipt: resting far-below-touch order + signed receipt |
+| `node/simulate.mjs` | Deterministic synthetic-regime simulator for the risk shape |
 | `tests/` | Unit tests for scoring, sizing caps, guard levels, calendar, nonce |
 
 ```bash
 npm test                                   # unit tests
+node node/simulate.mjs                     # synthetic five-session regimes
 CT_API_KEY=... RACE_COMMIT8=<commit8> DRY_RUN=1 node node/bot.mjs --once   # plan only
 CT_API_KEY=... RACE_COMMIT8=<commit8> node node/bot.mjs --once             # one live tick
 ```
